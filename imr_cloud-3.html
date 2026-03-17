@@ -1,0 +1,1623 @@
+<html lang="pt-BR"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard IMR</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap');
+:root {
+  --bg:#f5f3ef; --surface:#fff; --surface2:#f0ede8;
+  --border:rgba(0,0,0,.08); --border2:rgba(0,0,0,.14);
+  --text:#1a1917; --muted:#7a7770;
+  --green:#2d6a4f; --green-bg:#d8f3dc;
+  --amber:#7d4e0f; --amber-bg:#fef3c7;
+  --red:#9b1c1c; --red-bg:#fee2e2;
+  --blue:#1e3a5f; --blue-bg:#dbeafe;
+  --purple:#4c1d95; --purple-bg:#ede9fe;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:28px 24px 60px}
+
+/* TOP BAR */
+.topbar{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.topbar-left h1{font-family:'Fraunces',serif;font-size:28px;font-weight:300;letter-spacing:-.02em;line-height:1.1}
+.topbar-left h1 em{font-style:italic;font-weight:300}
+.topbar-date{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-top:4px}
+.client-selector{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.client-label{font-size:11px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+select#client-select{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:6px 12px;border:1px solid var(--border2);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer;outline:none}
+.btn-top{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;padding:6px 14px;border-radius:8px;cursor:pointer;transition:all .15s;border:none}
+.btn-primary{background:var(--text);color:#fff}
+.btn-primary:hover{background:#333}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid transparent}
+.btn-danger:hover{background:#fca5a5}
+
+/* ALERTAS */
+.alertas{display:flex;flex-direction:column;gap:6px;margin-bottom:22px}
+.alerta{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:8px;font-size:12px;line-height:1.5;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.alerta.critico{background:var(--red-bg);color:var(--red);border-left:3px solid #ef4444}
+.alerta.atencao{background:var(--amber-bg);color:var(--amber);border-left:3px solid #f59e0b}
+.alerta.ok{background:var(--green-bg);color:var(--green);border-left:3px solid #22c55e}
+.alerta-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.alerta strong{font-weight:500}
+
+/* GRID */
+.grid{display:grid;gap:14px}
+.grid-top{grid-template-columns:1fr 1fr 1fr}
+.grid-mid{grid-template-columns:2fr 1fr;margin-top:14px}
+@media(max-width:700px){.grid-top,.grid-mid{grid-template-columns:1fr}}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;animation:fadeIn .4s ease}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.card-badge{font-family:'DM Mono',monospace;font-size:10px;padding:2px 8px;border-radius:20px;background:var(--surface2);color:var(--muted)}
+
+/* PROGRESSO */
+.progresso-numero{font-family:'Fraunces',serif;font-size:42px;font-weight:300;line-height:1;margin-bottom:4px}
+.progresso-label{font-size:12px;color:var(--muted);margin-bottom:12px}
+.progress-bar-outer{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-bottom:10px}
+.progress-bar-inner{height:100%;border-radius:3px;background:var(--text);transition:width .6s ease}
+.progress-breakdown{display:flex;gap:12px;flex-wrap:wrap}
+.pb-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.pb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.day-dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:10px}
+.day-dot{width:8px;height:8px;border-radius:50%;background:var(--surface2);border:1px solid var(--border2)}
+.day-dot.done{background:var(--text);border-color:var(--text)}
+.day-dot.today{background:#ef4444;border-color:#ef4444}
+
+/* FASE */
+.fase-box{background:var(--text);color:#fff;border-radius:10px;padding:14px;margin-bottom:10px}
+.fase-box .fase-nome{font-size:13px;font-weight:500;margin-bottom:2px}
+.fase-box .fase-desc{font-size:11px;opacity:.7}
+
+/* FASE STEPPER */
+.fase-stepper{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fase-step{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;font-size:11px;cursor:pointer;transition:background .15s}
+.fase-step:hover{background:var(--surface2)}
+.fase-step.active{background:var(--text);color:#fff}
+.fase-step.done-step{color:var(--muted)}
+.fase-step.future-step{color:var(--muted);opacity:.5}
+.fase-step-dot{width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0}
+.fase-step.active .fase-step-dot{background:#fff;border-color:#fff}
+.fase-step.done-step .fase-step-dot{background:var(--muted);border-color:var(--muted)}
+.fase-step-label{flex:1;font-weight:500}
+.fase-step-dia{font-family:'DM Mono',monospace;font-size:10px;opacity:.6}
+.fase-step-check{font-size:11px;opacity:.7}
+
+.btn-avancar-fase{width:100%;padding:9px;background:var(--green-bg);color:var(--green);border:1.5px solid #bbf7d0;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;margin-top:8px;transition:all .15s}
+.btn-avancar-fase:hover{background:#bbf7d0}
+.btn-avancar-fase:disabled{opacity:.4;cursor:not-allowed}
+.btn-editar-fase{width:100%;padding:7px;background:transparent;color:var(--muted);border:1px dashed var(--border2);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:11px;cursor:pointer;margin-top:4px;transition:all .15s}
+.btn-editar-fase:hover{border-color:var(--text);color:var(--text)}
+
+/* ACESSOS */
+.acesso-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.acesso-item:last-child{border-bottom:none}
+.acesso-left{display:flex;align-items:center;gap:10px}
+.acesso-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--surface2);flex-shrink:0}
+.acesso-nome{font-size:13px;font-weight:500}
+.acesso-detalhe{font-size:11px;color:var(--muted)}
+.status-pill{font-size:10px;font-weight:500;padding:3px 10px;border-radius:20px;cursor:pointer;border:none;font-family:'DM Sans',sans-serif}
+.status-pill.ok{background:var(--green-bg);color:var(--green)}
+.status-pill.pendente{background:var(--amber-bg);color:var(--amber)}
+.status-pill.bloqueado{background:var(--red-bg);color:var(--red)}
+
+/* DAILY */
+.daily-item{padding:10px 12px;border-radius:8px;margin-bottom:6px;background:var(--surface2);transition:background .15s}
+.daily-item:hover{background:rgba(0,0,0,.06)}
+.daily-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.daily-nome{font-size:12px;font-weight:500}
+.daily-hora{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)}
+.daily-text{font-size:11px;color:var(--muted);line-height:1.5}
+.daily-bloqueio{display:inline-block;font-size:10px;background:var(--red-bg);color:var(--red);padding:2px 8px;border-radius:20px;margin-top:4px;font-weight:500}
+.daily-sempost{font-size:12px;color:var(--red);font-weight:500}
+
+/* ENTREGAS */
+.entrega-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.entrega-item:last-child{border-bottom:none}
+.entrega-check{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--border2);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .15s}
+.entrega-check.done{background:var(--text);border-color:var(--text);color:#fff}
+.entrega-check.atrasado{border-color:#ef4444;background:var(--red-bg);color:var(--red)}
+.entrega-info{flex:1}
+.entrega-nome{font-size:12px;font-weight:500;margin-bottom:2px}
+.entrega-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.entrega-dia{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)}
+.entrega-resp-tag{font-size:10px;padding:1px 7px;border-radius:20px;font-weight:500}
+.entrega-fase-tag{font-size:9px;padding:1px 6px;border-radius:20px;background:var(--surface2);color:var(--muted);font-style:italic}
+
+/* CORES RESPONSÁVEIS */
+.c-rafaela,.c-rafaela-voce{background:#d8f3dc;color:#2d6a4f}
+.c-voce{background:#ede9fe;color:#4c1d95}
+.c-matheus{background:#fef3c7;color:#7d4e0f}
+.c-alice{background:#fee2e2;color:#9b1c1c}
+.c-gabriel{background:#dbeafe;color:#1e3a5f}
+.c-thais{background:#fce7f3;color:#831843}
+.c-vinicius{background:#d1fae5;color:#065f46}
+.c-custom{background:#ede9fe;color:#4c1d95}
+
+/* BOTÕES DASHED */
+.btn-add{width:100%;padding:10px;border:1.5px dashed var(--border2);border-radius:8px;background:transparent;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--muted);cursor:pointer;margin-top:8px;transition:all .15s}
+.btn-add:hover{border-color:var(--text);color:var(--text);background:var(--surface2)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.active{display:flex}
+.modal{background:var(--surface);border-radius:16px;padding:24px;width:100%;max-width:480px;margin:20px;max-height:90vh;overflow-y:auto}
+.modal h3{font-family:'Fraunces',serif;font-size:20px;font-weight:300;margin-bottom:16px}
+.modal-field{margin-bottom:14px}
+.modal-field label{display:block;font-size:12px;font-weight:500;margin-bottom:5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.modal-field select,.modal-field textarea,.modal-field input{width:100%;font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 12px;border:1px solid var(--border2);border-radius:8px;background:var(--surface2);color:var(--text);outline:none;resize:vertical}
+.modal-field textarea{min-height:70px}
+.modal-btns{display:flex;gap:8px;margin-top:16px}
+.btn-save{flex:1;padding:10px;background:var(--text);color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer}
+.btn-cancel{padding:10px 16px;background:var(--surface2);color:var(--muted);border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer}
+.modal-section-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.info-hint{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.4}
+.acesso-row{display:grid;grid-template-columns:48px 1fr 1fr;gap:6px;margin-bottom:8px}
+.proxima-row{display:grid;grid-template-columns:60px 1fr 1fr;gap:6px;margin-bottom:6px}
+.btn-add-row{font-family:'DM Sans',sans-serif;font-size:12px;color:var(--muted);background:none;border:1px dashed var(--border2);border-radius:6px;padding:6px 10px;cursor:pointer;width:100%;margin-top:4px}
+.btn-add-row:hover{color:var(--text);border-color:var(--text)}
+
+/* AVANÇAR FASE MODAL */
+.fase-preview{background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:16px}
+.fase-preview .fp-label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px}
+.fase-preview .fp-nome{font-size:15px;font-weight:500;margin-bottom:3px}
+.fase-preview .fp-desc{font-size:12px;color:var(--muted)}
+.entregas-preview{margin-top:10px}
+.ep-item{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0}
+.ep-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);flex-shrink:0}
+
+/* AVISO CONCLUSÃO IMR */
+.imr-concluido{text-align:center;padding:20px;background:var(--green-bg);border-radius:10px;color:var(--green)}
+.imr-concluido .ic-icon{font-size:28px;margin-bottom:6px}
+.imr-concluido .ic-title{font-family:'Fraunces',serif;font-size:16px;font-weight:400;margin-bottom:4px}
+.imr-concluido .ic-sub{font-size:12px;opacity:.8}
+
+.fase-step.viewing { background: var(--surface2) !important; color: var(--text) !important; outline: 1.5px solid var(--border2); }
+
+.entregas-filtro{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.ef-btn{font-family:'DM Sans',sans-serif;font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border2);background:var(--surface2);color:var(--muted);cursor:pointer;transition:all .15s}
+.ef-btn.active{background:var(--text);color:#fff;border-color:var(--text)}
+
+/* SYNC BAR */
+.sync-bar{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:10px;font-size:11px;margin-bottom:16px;transition:all .3s;flex-wrap:wrap}
+.sync-bar.idle{background:var(--surface2);color:var(--muted)}
+.sync-bar.saving{background:#fef3c7;color:#7d4e0f}
+.sync-bar.saved{background:#d8f3dc;color:#2d6a4f}
+.sync-bar.error{background:#fee2e2;color:#9b1c1c}
+.sync-bar.offline{background:#fef3c7;color:#7d4e0f}
+.sync-bar .sync-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sync-bar.idle .sync-dot{background:var(--muted)}
+.sync-bar.saving .sync-dot{background:#f59e0b;animation:pulse .8s infinite}
+.sync-bar.saved .sync-dot{background:#22c55e}
+.sync-bar.error .sync-dot{background:#ef4444}
+.sync-bar.offline .sync-dot{background:#f59e0b}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.sync-actions{display:flex;gap:6px;margin-left:auto}
+.sync-btn{font-family:'DM Sans',sans-serif;font-size:10px;padding:3px 10px;border-radius:6px;border:1px solid currentColor;background:transparent;cursor:pointer;color:inherit;font-weight:500}
+.sync-btn:hover{opacity:.75}
+.config-input-wrap{position:relative}
+.config-input-wrap input{padding-right:80px}
+.config-toggle-vis{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>Bom dia. Aqui está<br>sua <em>operação de hoje.</em></h1>
+    <div class="topbar-date" id="data-hoje">terça-feira, 17 de março de 2026</div>
+  </div>
+  <div class="client-selector">
+    <span class="client-label">Cliente</span>
+    <select id="client-select" onchange="trocarCliente()"><option value="0">Silues Biquinis</option><option value="1">Áurea Pet</option><option value="2">Amazônia Vital</option><option value="3">Algodão Doce Noivas</option><option value="4">Boutique Uzze</option><option value="5">Faru Moda</option><option value="6">Maíra Turismo</option><option value="7">Elisa Psicóloga</option><option value="8">Mauch Confecções</option><option value="9">C&amp;S Studio Terapêutico</option><option value="10">Bella Lua</option><option value="11">Tabatem</option><option value="12">Easy Laudos</option><option value="13">Ecco moda</option><option value="14">Letícia Ravanhani</option><option value="15">Clínica Synapsy</option><option value="16">Microcamp</option><option value="17">Larissa Caponi</option><option value="18">Athus Assessoria Contábil</option></select>
+    <button class="btn-top btn-primary" onclick="abrirModalNovoCliente()">+ Novo cliente</button>
+    <button class="btn-top btn-danger" id="btn-excluir" onclick="excluirCliente()" style="">Excluir</button>
+    <button class="btn-top" style="background:var(--surface2);color:var(--muted);border:1px solid var(--border2)" onclick="abrirModalConfig()" title="Configurar sincronização na nuvem">☁️ Nuvem</button>
+  </div>
+</div>
+
+<!-- SYNC BAR -->
+<div class="sync-bar offline" id="sync-bar">
+  <div class="sync-dot"></div>
+  <span id="sync-msg">☁️ Nuvem não configurada — dados ficam só neste navegador. Clique em ☁️ Nuvem para ativar.</span>
+  <div class="sync-actions">
+    <button class="sync-btn" onclick="exportarJSON()">⬇ Exportar</button>
+    <button class="sync-btn" onclick="document.getElementById('import-file').click()">⬆ Importar</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importarJSON(event)">
+  </div>
+</div>
+
+<!-- ALERTAS -->
+<div class="alertas" id="alertas"><div class="alerta atencao"><span class="alerta-icon">🟡</span><span><strong>Acesso pendente:</strong> Google Meu Negócio — </span></div><div class="alerta atencao"><span class="alerta-icon">🟡</span><span><strong>Alice, Rafaela, Gabriel, Matheus, Vinícius</strong> ainda não postaram o daily</span></div></div>
+
+<!-- GRID TOP -->
+<div class="grid grid-top">
+
+  <!-- PROGRESSO -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Progresso IMR</span>
+      <span class="card-badge" id="dia-badge">Dia 78</span>
+    </div>
+    <div id="health-summary" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:10px;background:var(--surface2);margin-bottom:12px">
+      <div>
+        <div id="health-label" style="font-size:13px;font-weight:500">—</div>
+        <div id="health-sub" style="font-size:11px;color:var(--muted);margin-top:3px">—</div>
+      </div>
+      <div id="health-icon" style="font-size:28px;line-height:1">—</div>
+    </div>
+    <div class="progress-bar-outer"><div class="progress-bar-inner" id="progress-bar" style="width: 87%;"></div></div>
+    <div class="progress-breakdown">
+      <div class="pb-item"><div class="pb-dot" style="background:#22c55e"></div><span id="cnt-done">2 feitas</span></div>
+      <div class="pb-item"><div class="pb-dot" style="background:#f59e0b"></div><span id="cnt-andamento">3 pendentes</span></div>
+      <div class="pb-item"><div class="pb-dot" style="background:#ef4444"></div><span id="cnt-atrasado">0 atrasadas</span></div>
+      <div class="pb-item"><div class="pb-dot" style="background:#e5e7eb"></div><span id="cnt-futuro">0 futuras</span></div>
+    </div>
+    <div class="day-dots" id="day-dots"><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot done"></div><div class="day-dot today"></div><div class="day-dot"></div><div class="day-dot"></div><div class="day-dot"></div><div class="day-dot"></div><div class="day-dot"></div><div class="day-dot"></div><div class="day-dot"></div><div class="day-dot"></div><div class="day-dot"></div><div class="day-dot"></div><div class="day-dot"></div></div>
+  </div>
+
+  <!-- FASE ATUAL + STEPPER -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Fase atual</span>
+      <span class="card-badge" id="fase-semana">Semana 1</span>
+    </div>
+    <div class="fase-box">
+      <div class="fase-nome" id="fase-nome">Onboarding</div>
+      <div class="fase-desc" id="fase-desc">Kick-off + acessos + agendamento de captação</div>
+    </div>
+    <div class="fase-stepper" id="fase-stepper"><div class="fase-step active" onclick="selecionarFase(0)" style="cursor:pointer" title="Ver entregas desta fase">
+      <span class="fase-step-dot"></span>
+      <span class="fase-step-label">Onboarding</span>
+      <span class="fase-step-dia">Dia 0</span>
+      <span style="font-size:10px"></span>
+    </div><div class="fase-step future-step" onclick="selecionarFase(1)" style="cursor:pointer" title="Ver entregas desta fase">
+      <span class="fase-step-dot"></span>
+      <span class="fase-step-label">Tráfego Frio</span>
+      <span class="fase-step-dia">Dia 14</span>
+      <span style="font-size:10px"></span>
+    </div><div class="fase-step future-step" onclick="selecionarFase(2)" style="cursor:pointer" title="Ver entregas desta fase">
+      <span class="fase-step-dot"></span>
+      <span class="fase-step-label">Tráfego Morno</span>
+      <span class="fase-step-dia">Dia 28</span>
+      <span style="font-size:10px"></span>
+    </div><div class="fase-step future-step" onclick="selecionarFase(3)" style="cursor:pointer" title="Ver entregas desta fase">
+      <span class="fase-step-dot"></span>
+      <span class="fase-step-label">Expansão</span>
+      <span class="fase-step-dia">Dia 42</span>
+      <span style="font-size:10px"></span>
+    </div><div class="fase-step future-step" onclick="selecionarFase(4)" style="cursor:pointer" title="Ver entregas desta fase">
+      <span class="fase-step-dot"></span>
+      <span class="fase-step-label">Resultado &amp; Renovação</span>
+      <span class="fase-step-dia">Dia 80</span>
+      <span style="font-size:10px"></span>
+    </div></div>
+    <button class="btn-avancar-fase" id="btn-avancar-fase" onclick="abrirModalAvancarFase()">→ Avançar para: Tráfego Frio</button>
+    <button class="btn-editar-fase" onclick="abrirModalEditarFase()">✏ Editar fase atual</button>
+  </div>
+
+  <!-- ACESSOS -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Acessos do cliente</span>
+      <span class="card-badge">Clique para alterar</span>
+    </div>
+    <div id="acessos-lista">
+      <div class="acesso-item">
+        <div class="acesso-left">
+          <div class="acesso-icon">📘</div>
+          <div>
+            <div class="acesso-nome">Portifólio Empresarial</div>
+            <div class="acesso-detalhe"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="status-pill ok" onclick="toggleAcesso(0)">Liberado</button>
+          <button onclick="abrirModalEditarAcesso(0)" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;padding:2px 4px" title="Editar acesso">✏</button>
+        </div>
+      </div>
+      <div class="acesso-item">
+        <div class="acesso-left">
+          <div class="acesso-icon">📸</div>
+          <div>
+            <div class="acesso-nome">Instagram</div>
+            <div class="acesso-detalhe"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="status-pill ok" onclick="toggleAcesso(1)">Liberado</button>
+          <button onclick="abrirModalEditarAcesso(1)" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;padding:2px 4px" title="Editar acesso">✏</button>
+        </div>
+      </div>
+      <div class="acesso-item">
+        <div class="acesso-left">
+          <div class="acesso-icon">📍</div>
+          <div>
+            <div class="acesso-nome">Google Meu Negócio</div>
+            <div class="acesso-detalhe"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="status-pill pendente" onclick="toggleAcesso(2)">Pendente</button>
+          <button onclick="abrirModalEditarAcesso(2)" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;padding:2px 4px" title="Editar acesso">✏</button>
+        </div>
+      </div>
+      <div class="acesso-item">
+        <div class="acesso-left">
+          <div class="acesso-icon">📲</div>
+          <div>
+            <div class="acesso-nome">Whatsapp Business</div>
+            <div class="acesso-detalhe"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="status-pill ok" onclick="toggleAcesso(3)">Liberado</button>
+          <button onclick="abrirModalEditarAcesso(3)" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;padding:2px 4px" title="Editar acesso">✏</button>
+        </div>
+      </div><button class="btn-add" style="margin-top:10px" onclick="abrirModalNovoAcesso()">+ Adicionar acesso</button></div>
+  </div>
+
+</div>
+
+<!-- GRID MID -->
+<div class="grid grid-mid">
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title" id="entregas-card-title">Entregas</span>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span class="card-badge" id="entregas-count">3 pendentes</span>
+        <button id="btn-limpar-fase" onclick="selecionarFase(filtroFase)" style="display:none;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;font-size:10px;padding:2px 7px;cursor:pointer;color:var(--muted);font-family:'DM Sans',sans-serif">✕ limpar</button>
+      </div>
+    </div>
+    <div class="entregas-filtro">
+      <button class="ef-btn active" onclick="filtrarEntregas('todas',this)">Todas</button>
+      <button class="ef-btn" onclick="filtrarEntregas('pendente',this)">Pendentes</button>
+      <button class="ef-btn" onclick="filtrarEntregas('atrasado',this)">Atrasadas</button>
+      <button class="ef-btn" onclick="filtrarEntregas('done',this)">Concluídas</button>
+    </div>
+    <div id="entregas-lista"><div class="entrega-item">
+        <div class="entrega-check done" onclick="toggleEntrega(0)">✓</div>
+        <div class="entrega-info" onclick="toggleEntrega(0)">
+          <div class="entrega-nome" style="text-decoration:line-through;color:var(--muted)">Reunião de kick-off com cliente</div>
+          <div class="entrega-meta">
+            <span class="entrega-dia">Dia 78</span>
+            <span class="entrega-resp-tag c-alice">Alice</span>
+            <span class="entrega-fase-tag">Onboarding</span>
+          </div>
+        </div>
+        <button onclick="abrirModalEditarEntrega(0)" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;padding:4px 6px;flex-shrink:0" title="Editar entrega">✏</button>
+      </div><div class="entrega-item">
+        <div class="entrega-check done" onclick="toggleEntrega(1)">✓</div>
+        <div class="entrega-info" onclick="toggleEntrega(1)">
+          <div class="entrega-nome" style="text-decoration:line-through;color:var(--muted)">Resolver acessos (Meta, Instagram, GMB)</div>
+          <div class="entrega-meta">
+            <span class="entrega-dia">Dia 79</span>
+            <span class="entrega-resp-tag c-rafaela">Rafaela</span>
+            <span class="entrega-fase-tag">Onboarding</span>
+          </div>
+        </div>
+        <button onclick="abrirModalEditarEntrega(1)" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;padding:4px 6px;flex-shrink:0" title="Editar entrega">✏</button>
+      </div><div class="entrega-item">
+        <div class="entrega-check " onclick="toggleEntrega(2)"></div>
+        <div class="entrega-info" onclick="toggleEntrega(2)">
+          <div class="entrega-nome" style="">Planejamento de conteúdo — 15 posts</div>
+          <div class="entrega-meta">
+            <span class="entrega-dia">Dia 80</span>
+            <span class="entrega-resp-tag c-thais">Thaís</span>
+            <span class="entrega-fase-tag">Onboarding</span>
+          </div>
+        </div>
+        <button onclick="abrirModalEditarEntrega(2)" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;padding:4px 6px;flex-shrink:0" title="Editar entrega">✏</button>
+      </div><div class="entrega-item">
+        <div class="entrega-check " onclick="toggleEntrega(3)"></div>
+        <div class="entrega-info" onclick="toggleEntrega(3)">
+          <div class="entrega-nome" style="">Conceito visual + identidade de marca</div>
+          <div class="entrega-meta">
+            <span class="entrega-dia">Dia 81</span>
+            <span class="entrega-resp-tag c-gabriel">Gabriel</span>
+            <span class="entrega-fase-tag">Onboarding</span>
+          </div>
+        </div>
+        <button onclick="abrirModalEditarEntrega(3)" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;padding:4px 6px;flex-shrink:0" title="Editar entrega">✏</button>
+      </div><div class="entrega-item">
+        <div class="entrega-check " onclick="toggleEntrega(4)"></div>
+        <div class="entrega-info" onclick="toggleEntrega(4)">
+          <div class="entrega-nome" style="">Estrutura técnica Meta (pixel, BM, públicos)</div>
+          <div class="entrega-meta">
+            <span class="entrega-dia">Dia 82</span>
+            <span class="entrega-resp-tag c-matheus">Matheus</span>
+            <span class="entrega-fase-tag">Onboarding</span>
+          </div>
+        </div>
+        <button onclick="abrirModalEditarEntrega(4)" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;padding:4px 6px;flex-shrink:0" title="Editar entrega">✏</button>
+      </div></div>
+    <button class="btn-add" onclick="abrirModalEntrega()">+ Adicionar entrega</button>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Daily do time</span>
+      <span class="card-badge" id="daily-count">0/5 postaram</span>
+    </div>
+    <div id="daily-lista"><div class="daily-item" onclick="abrirModalEditarDaily(0)" title="Clique para registrar daily">
+        <div class="daily-top"><span class="daily-nome">Alice</span><span class="daily-sempost">Não postou — clique para registrar</span></div>
+      </div><div class="daily-item" onclick="abrirModalEditarDaily(1)" title="Clique para registrar daily">
+        <div class="daily-top"><span class="daily-nome">Rafaela</span><span class="daily-sempost">Não postou — clique para registrar</span></div>
+      </div><div class="daily-item" onclick="abrirModalEditarDaily(2)" title="Clique para registrar daily">
+        <div class="daily-top"><span class="daily-nome">Gabriel</span><span class="daily-sempost">Não postou — clique para registrar</span></div>
+      </div><div class="daily-item" onclick="abrirModalEditarDaily(3)" title="Clique para registrar daily">
+        <div class="daily-top"><span class="daily-nome">Matheus</span><span class="daily-sempost">Não postou — clique para registrar</span></div>
+      </div><div class="daily-item" onclick="abrirModalEditarDaily(4)" title="Clique para registrar daily">
+        <div class="daily-top"><span class="daily-nome">Vinícius</span><span class="daily-sempost">Não postou — clique para registrar</span></div>
+      </div></div>
+    <button class="btn-add" onclick="abrirModalDaily()">+ Registrar daily</button>
+  </div>
+
+</div>
+
+<!-- ====== MODAIS ====== -->
+
+<!-- MODAL DAILY -->
+<div class="modal-overlay" id="modal-daily-overlay">
+  <div class="modal">
+    <h3 id="modal-daily-title">Registrar daily</h3>
+    <div class="modal-field" id="modal-pessoa-wrap"><label>Pessoa</label><select id="modal-pessoa"></select></div>
+    <div class="modal-field"><label>✅ O que fez ontem</label><textarea id="modal-fez" placeholder="Ex: Finalizei as artes do cliente..."></textarea></div>
+    <div class="modal-field"><label>⚡ O que vai fazer hoje</label><textarea id="modal-faz" placeholder="Ex: Vou subir a campanha..."></textarea></div>
+    <div class="modal-field"><label>🚧 Bloqueio (vazio se não houver)</label><input type="text" id="modal-bloqueio" placeholder="Ex: Aguardando aprovação..."></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="fecharModal('modal-daily-overlay')">Cancelar</button>
+      <button class="btn-save" onclick="salvarDaily()">Salvar daily</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ENTREGA -->
+<div class="modal-overlay" id="modal-entrega-overlay">
+  <div class="modal">
+    <h3 id="modal-entrega-title">Adicionar entrega</h3>
+    <div class="modal-field"><label>Nome da entrega</label><input type="text" id="entrega-nome" placeholder="Ex: Subir campanha lead frio"></div>
+    <div class="modal-field"><label>Dia previsto (0–90)</label><input type="number" id="entrega-dia" placeholder="Ex: 14" min="0" max="90"></div>
+    <div class="modal-field">
+      <label>Responsável</label>
+      <select id="entrega-resp" onchange="toggleRespOutro(this)"><option value="Alice">Alice</option><option value="Rafaela">Rafaela</option><option value="Matheus">Matheus</option><option value="Gabriel">Gabriel</option><option value="Thais">Thais</option><option value="Vinícius">Vinícius</option><option value="__outro__">Outro...</option></select>
+      <input type="text" id="entrega-resp-outro" placeholder="Digite o nome..." style="margin-top: 6px; display: none;">
+    </div>
+    <div class="modal-field"><label>Status</label>
+      <select id="entrega-status">
+        <option value="pendente">Pendente</option>
+        <option value="atrasado">Atrasado</option>
+        <option value="done">Concluído</option>
+      </select>
+    </div>
+    <div id="entrega-excluir-wrap" style="margin-top: 12px; display: none;">
+      <div id="entrega-excluir-confirma" style="background: var(--red-bg); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--red); display: none;">
+        <div style="margin-bottom:8px;font-weight:500">Tem certeza que quer excluir esta entrega?</div>
+        <div style="display:flex;gap:8px">
+          <button onclick="confirmarExcluirEntrega()" style="background:var(--red);color:#fff;border:none;border-radius:6px;padding:5px 14px;font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;font-weight:500">Sim, excluir</button>
+          <button onclick="cancelarExcluirEntrega()" style="background:var(--surface2);color:var(--muted);border:none;border-radius:6px;padding:5px 14px;font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer">Cancelar</button>
+        </div>
+      </div>
+      <button id="entrega-excluir-btn" onclick="pedirConfirmacaoExcluir()" style="background: none; border: none; color: var(--red); font-size: 12px; cursor: pointer; padding: 0px;">🗑 Excluir esta entrega</button>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="fecharModal('modal-entrega-overlay')">Cancelar</button>
+      <button class="btn-save" onclick="salvarEntrega()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR FASE -->
+<div class="modal-overlay" id="modal-editfase-overlay">
+  <div class="modal">
+    <h3>Editar fase atual</h3>
+    <div class="modal-field"><label>Nome da fase</label><input type="text" id="ef-nome" placeholder="Ex: Tráfego Frio"></div>
+    <div class="modal-field"><label>Descrição</label><input type="text" id="ef-desc" placeholder="Ex: Campanha fria subindo hoje"></div>
+    <div class="modal-field"><label>Semana</label><input type="text" id="ef-semana" placeholder="Ex: Semana 3"></div>
+    <div class="modal-field"><label>Dia atual do IMR</label><input type="number" id="ef-dia" min="0" max="90"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="fecharModal('modal-editfase-overlay')">Cancelar</button>
+      <button class="btn-save" onclick="salvarEdicaoFase()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AVANÇAR FASE -->
+<div class="modal-overlay" id="modal-avancar-overlay">
+  <div class="modal">
+    <h3>Avançar fase do IMR</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px">Confirme a transição e escolha quais entregas padrão adicionar.</p>
+    <div class="fase-preview" id="avancar-preview">
+    <div class="fp-label">Próxima fase</div>
+    <div class="fp-nome">Reforma + Tráfego Frio</div>
+    <div class="fp-desc">Campanha fria no ar. Primeiros dados coletados.</div>
+    <div class="entregas-preview">
+      <div class="ep-item"><div class="ep-dot"></div><span>Subir campanha lead frio</span></div><div class="ep-item"><div class="ep-dot"></div><span>Publicar reforma do Instagram</span></div><div class="ep-item"><div class="ep-dot"></div><span>Bio + 5 destaques produzidos</span></div><div class="ep-item"><div class="ep-dot"></div><span>Copy dos anúncios (3 versões)</span></div><div class="ep-item"><div class="ep-dot"></div><span>Reunião de acompanhamento semana 3</span></div>
+    </div></div>
+    <div class="modal-field">
+      <label>Dia em que a nova fase começa</label>
+      <input type="number" id="avancar-dia" min="0" max="90">
+    </div>
+    <div class="modal-field">
+      <label>Adicionar entregas padrão da fase?</label>
+      <div id="avancar-entregas-check" style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer">
+      <input type="checkbox" id="aep-0" checked="" style="width:14px;height:14px">
+      <span>Subir campanha lead frio</span>
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer">
+      <input type="checkbox" id="aep-1" checked="" style="width:14px;height:14px">
+      <span>Publicar reforma do Instagram</span>
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer">
+      <input type="checkbox" id="aep-2" checked="" style="width:14px;height:14px">
+      <span>Bio + 5 destaques produzidos</span>
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer">
+      <input type="checkbox" id="aep-3" checked="" style="width:14px;height:14px">
+      <span>Copy dos anúncios (3 versões)</span>
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer">
+      <input type="checkbox" id="aep-4" checked="" style="width:14px;height:14px">
+      <span>Reunião de acompanhamento semana 3</span>
+    </label></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="fecharModal('modal-avancar-overlay')">Cancelar</button>
+      <button class="btn-save" onclick="confirmarAvancarFase()">Confirmar avanço</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NOVO CLIENTE -->
+<div class="modal-overlay" id="modal-cliente-overlay">
+  <div class="modal">
+    <h3>Cadastrar novo cliente</h3>
+    <div class="modal-field"><label>Nome do cliente *</label><input type="text" id="nc-nome" placeholder="Ex: Clínica Estética Bella"></div>
+    <div class="modal-field"><label>Dia atual do IMR</label><input type="number" id="nc-dia" value="1" min="0" max="90"></div>
+    <div class="modal-field">
+      <label>Fase inicial</label>
+      <select id="nc-fase-inicial">
+        <option value="0">1 — Onboarding</option>
+        <option value="1">2 — Tráfego Frio</option>
+        <option value="2">3 — Tráfego Morno</option>
+        <option value="3">4 — Expansão</option>
+        <option value="4">5 — Resultado &amp; Renovação</option>
+      </select>
+    </div>
+
+    <div class="modal-section-title">Membros do time</div>
+    <p class="info-hint">Nomes separados por vírgula. Ex: Alice, Rafaela, Gabriel</p>
+    <div class="modal-field"><input type="text" id="nc-membros" placeholder="Alice, Rafaela, Gabriel, Matheus"></div>
+
+    <div class="modal-section-title">Acessos do cliente</div>
+    <p class="info-hint">Plataformas que o cliente precisa liberar</p>
+    <div id="nc-acessos-container"><div class="acesso-row"><input type="text" id="nc-ac-icon-0" value="📘" style="text-align:center"><input type="text" id="nc-ac-nome-0" placeholder="Nome (Ex: Meta BM)"><input type="text" id="nc-ac-det-0" placeholder="Detalhe (Ex: email)"></div><div class="acesso-row"><input type="text" id="nc-ac-icon-1" value="📸" style="text-align:center"><input type="text" id="nc-ac-nome-1" placeholder="Nome (Ex: Meta BM)"><input type="text" id="nc-ac-det-1" placeholder="Detalhe (Ex: email)"></div><div class="acesso-row"><input type="text" id="nc-ac-icon-2" value="📍" style="text-align:center"><input type="text" id="nc-ac-nome-2" placeholder="Nome (Ex: Meta BM)"><input type="text" id="nc-ac-det-2" placeholder="Detalhe (Ex: email)"></div><div class="acesso-row"><input type="text" id="nc-ac-icon-3" value="📧" style="text-align:center"><input type="text" id="nc-ac-nome-3" placeholder="Nome (Ex: Meta BM)"><input type="text" id="nc-ac-det-3" placeholder="Detalhe (Ex: email)"></div></div>
+    <button class="btn-add-row" onclick="addAcessoRow()">+ Adicionar acesso</button>
+
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="fecharModal('modal-cliente-overlay')">Cancelar</button>
+      <button class="btn-save" onclick="salvarNovoCliente()">Cadastrar cliente</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  FASES DO IMR — responsáveis fixos por função
+//  Alice=atendimento, Thaís=posts/criativos/copy, Gabriel=design
+//  Vinicius=LP, Matheus=gestão de projeto
+// ============================================================
+const FASES_IMR = [
+  {
+    idx: 0,
+    nome: "Onboarding",
+    desc: "Kick-off + acessos + agendamento de captação",
+    semana: "Semana 1",
+    diaInicio: 0,
+    cor: "#dbeafe",
+    entregas_padrao: [
+      {nome:"Reunião de kick-off com cliente",             resp:"Alice"},
+      {nome:"Resolver acessos (Meta, Instagram, GMB)",     resp:"Matheus"},
+      {nome:"Planejamento de conteúdo — 15 posts",         resp:"Thaís"},
+      {nome:"Conceito visual + identidade de marca",       resp:"Gabriel"},
+      {nome:"Estrutura técnica Meta (pixel, BM, públicos)",resp:"Matheus"}
+    ]
+  },
+  {
+    idx: 1,
+    nome: "Tráfego Frio",
+    desc: "Campanha fria no ar. Primeiros dados coletados.",
+    semana: "Semana 3",
+    diaInicio: 14,
+    cor: "#fef3c7",
+    entregas_padrao: [
+      {nome:"Subir campanha lead frio",              resp:"Matheus"},
+      {nome:"Publicar reforma do Instagram",         resp:"Gabriel"},
+      {nome:"Bio + 5 destaques produzidos",          resp:"Gabriel"},
+      {nome:"Copy dos anúncios (3 versões)",         resp:"Thaís"},
+      {nome:"Reunião de acompanhamento semana 3",    resp:"Alice"}
+    ]
+  },
+  {
+    idx: 2,
+    nome: "Tráfego Morno",
+    desc: "Remarketing ativado. LP no ar. Aquecimento.",
+    semana: "Semana 5",
+    diaInicio: 28,
+    cor: "#fce7f3",
+    entregas_padrao: [
+      {nome:"Campanha morna — remarketing ativo",          resp:"Matheus"},
+      {nome:"Landing page publicada",                      resp:"Vinicius"},
+      {nome:"Design da landing page aprovado",             resp:"Gabriel"},
+      {nome:"Copy da landing page",                        resp:"Thaís"},
+      {nome:"Relatório quinzenal + estratégia mês 2",      resp:"Alice"}
+    ]
+  },
+  {
+    idx: 3,
+    nome: "Expansão",
+    desc: "Escalonamento das campanhas. Novos formatos.",
+    semana: "Semana 7",
+    diaInicio: 42,
+    cor: "#d8f3dc",
+    entregas_padrao: [
+      {nome:"Escalar campanha top performers",       resp:"Matheus"},
+      {nome:"Novos criativos (2 formatos testados)", resp:"Gabriel"},
+      {nome:"Copy novas versões de anúncio",         resp:"Thaís"},
+      {nome:"Consultoria de vendas com cliente",     resp:"Alice"},
+      {nome:"Relatório de expansão com resultados",  resp:"Alice"}
+    ]
+  },
+  {
+    idx: 4,
+    nome: "Resultado & Renovação",
+    desc: "Fechamento do IMR. Apresentação final. Renovação.",
+    semana: "Semana 12",
+    diaInicio: 80,
+    cor: "#ede9fe",
+    entregas_padrao: [
+      {nome:"Relatório final 90 dias",                  resp:"Alice"},
+      {nome:"Apresentação de resultados ao cliente",    resp:"Alice"},
+      {nome:"Proposta de renovação enviada",            resp:"Alice"},
+      {nome:"Depoimento / case do cliente coletado",   resp:"Alice"}
+    ]
+  }
+];
+
+// ============================================================
+//  DADOS PADRÃO (3 clientes de exemplo)
+// ============================================================
+const PADRAO = [
+  {
+    nome:"Clínica Estética Bella", diaAtual:14, totalDias:90, faseIdx:1,
+    membros:["Alice","Rafaela","Gabriel","Matheus","Thaís","Vinicius","Henrique"],
+    acessos:[
+      {icon:"📘",nome:"Meta Business Manager",detalhe:"bella@gmail.com",status:"ok"},
+      {icon:"📸",nome:"Instagram @clinicabella",detalhe:"Conta profissional vinculada",status:"ok"},
+      {icon:"📍",nome:"Google Meu Negócio",detalhe:"Verificação pendente",status:"pendente"}
+    ],
+    entregas:[
+      {dia:14,nome:"Subir campanha lead frio",resp:"Rafaela",cls:"c-rafaela",status:"pendente",faseIdx:1},
+      {dia:12,nome:"Publicar reforma Instagram",resp:"Gabriel",cls:"c-gabriel",status:"done",faseIdx:1},
+      {dia:10,nome:"Aprovação das artes com cliente",resp:"Alice",cls:"c-alice",status:"done",faseIdx:0},
+      {dia:14,nome:"Configurar BM + pixel + públicos",resp:"Rafaela",cls:"c-rafaela",status:"pendente",faseIdx:1},
+      {dia:9,nome:"Bio + 5 destaques produzidos",resp:"Gabriel",cls:"c-gabriel",status:"done",faseIdx:0},
+      {dia:7,nome:"Estrutura técnica Meta",resp:"Rafaela",cls:"c-rafaela",status:"done",faseIdx:0}
+    ],
+    daily:[
+      {nome:"Alice",hora:"08:41",fez:"Finalizei a apresentação das artes para o cliente",faz:"Reunião de aprovação com Bella às 10h",bloqueio:""},
+      {nome:"Rafaela",hora:"08:55",fez:"Configurei o pixel e os públicos base no BM",faz:"Subir campanha frio hoje",bloqueio:""},
+      {nome:"Gabriel",hora:"09:02",fez:"Publiquei a reforma do Instagram",faz:"Ajuste na bio após feedback da Alice",bloqueio:""},
+      {nome:"Matheus",hora:"",fez:"",faz:"",bloqueio:""},
+      {nome:"Thaís",hora:"08:30",fez:"Finalizei o planejamento dos 15 posts",faz:"Enviar roteiro de captação para Matheus",bloqueio:""},
+      {nome:"Vinicius",hora:"",fez:"",faz:"",bloqueio:""},
+      {nome:"Henrique",hora:"08:58",fez:"Emiti NF do cliente",faz:"Fechar fluxo de caixa da semana",bloqueio:""}
+    ]
+  },
+  {
+    nome:"Advocacia Silva & Ramos", diaAtual:3, totalDias:90, faseIdx:0,
+    membros:["Alice","Rafaela","Gabriel","Matheus","Thaís","Vinicius","Henrique"],
+    acessos:[
+      {icon:"📘",nome:"Meta Business Manager",detalhe:"Não criado ainda",status:"bloqueado"},
+      {icon:"📸",nome:"Instagram @silvaramos",detalhe:"Conta pessoal — converter",status:"pendente"},
+      {icon:"📍",nome:"Google Meu Negócio",detalhe:"Não verificado",status:"pendente"}
+    ],
+    entregas:[
+      {dia:0,nome:"Kick-off com cliente",resp:"Alice",cls:"c-alice",status:"done",faseIdx:0},
+      {dia:1,nome:"Resolver acessos Meta + Instagram",resp:"Rafaela",cls:"c-rafaela",status:"atrasado",faseIdx:0},
+      {dia:2,nome:"Planejar 15 posts + roteiro",resp:"Thaís",cls:"c-thais",status:"pendente",faseIdx:0},
+      {dia:3,nome:"Conceito visual da marca",resp:"Gabriel",cls:"c-gabriel",status:"pendente",faseIdx:0},
+      {dia:5,nome:"Captação de fotos",resp:"Matheus",cls:"c-matheus",status:"pendente",faseIdx:0}
+    ],
+    daily:[
+      {nome:"Alice",hora:"08:45",fez:"Conduzi o kick-off com o cliente ontem",faz:"Follow-up sobre os acessos pendentes",bloqueio:""},
+      {nome:"Rafaela",hora:"08:52",fez:"Tentei criar o BM mas cliente não tinha acesso ao e-mail",faz:"Call com cliente às 11h para resolver o BM ao vivo",bloqueio:"Acesso ao e-mail do Meta bloqueado"},
+      {nome:"Thaís",hora:"09:10",fez:"Li o briefing do cliente",faz:"Planejar os 15 posts após confirmar roteiro",bloqueio:"Aguardando roteiro de captação"},
+      {nome:"Gabriel",hora:"",fez:"",faz:"",bloqueio:""},
+      {nome:"Matheus",hora:"08:38",fez:"Entrei em contato para agendar captação",faz:"Confirmar data da captação com cliente",bloqueio:""},
+      {nome:"Vinicius",hora:"",fez:"",faz:"",bloqueio:""},
+      {nome:"Henrique",hora:"09:00",fez:"Emiti contrato do cliente",faz:"Lançar entrada no fluxo de caixa",bloqueio:""}
+    ]
+  },
+  {
+    nome:"Academia FitLife", diaAtual:35, totalDias:90, faseIdx:2,
+    membros:["Alice","Rafaela","Gabriel","Matheus","Thaís","Vinicius","Henrique"],
+    acessos:[
+      {icon:"📘",nome:"Meta Business Manager",detalhe:"fitlife@gmail.com — ativo",status:"ok"},
+      {icon:"📸",nome:"Instagram @academiafit",detalhe:"Conta profissional — ok",status:"ok"},
+      {icon:"📍",nome:"Google Meu Negócio",detalhe:"Perfil verificado e otimizado",status:"ok"}
+    ],
+    entregas:[
+      {dia:35,nome:"Landing page no ar",resp:"Vinicius",cls:"c-vinicius",status:"pendente",faseIdx:2},
+      {dia:35,nome:"Campanha morna — LP",resp:"Rafaela",cls:"c-rafaela",status:"pendente",faseIdx:2},
+      {dia:32,nome:"Design da landing page aprovado",resp:"Gabriel",cls:"c-gabriel",status:"done",faseIdx:2},
+      {dia:28,nome:"Relatório mês 1 + estratégia mês 2",resp:"Rafaela",cls:"c-rafaela",status:"done",faseIdx:1},
+      {dia:28,nome:"Campanha quente ativa (dia 28)",resp:"Rafaela",cls:"c-rafaela",status:"done",faseIdx:1}
+    ],
+    daily:[
+      {nome:"Alice",hora:"08:40",fez:"Preparei apresentação de resultados mês 1",faz:"Enviar relatório para o cliente FitLife",bloqueio:""},
+      {nome:"Rafaela",hora:"08:51",fez:"Otimizei campanhas — CPL caiu 18%",faz:"Subir campanha morna apontando para LP",bloqueio:"Aguardando LP do Vinicius"},
+      {nome:"Thaís",hora:"09:05",fez:"Planejamento do mês 2 entregue",faz:"Revisar posts agendados da semana",bloqueio:""},
+      {nome:"Gabriel",hora:"08:47",fez:"Design da LP entregue para o Vinicius",faz:"Criar 2 novos criativos para campanha morna",bloqueio:""},
+      {nome:"Matheus",hora:"08:33",fez:"Check de entregas do mês 1",faz:"Iniciar produção do cartão NFC",bloqueio:""},
+      {nome:"Vinicius",hora:"09:15",fez:"70% da LP desenvolvida",faz:"Finalizar e publicar a LP hoje",bloqueio:""},
+      {nome:"Henrique",hora:"09:00",fez:"Fechamento financeiro mês 1",faz:"Emitir NF do mês 2",bloqueio:""}
+    ]
+  }
+];
+
+// ============================================================
+//  ESTADO
+// ============================================================
+let clientes=[], clienteIdx=0, acRowCount=0, filtroEntregas='todas', filtroFase=null;
+const RESP_CLS={'Alice':'c-alice','Rafaela':'c-rafaela','Gabriel':'c-gabriel','Matheus':'c-matheus','Thaís':'c-thais','Vinicius':'c-vinicius','Henrique':'c-custom'};
+
+// ── CLOUD SYNC — Google Apps Script ────────────────────────
+// Como configurar (1 vez só):
+// 1. Abra Google Sheets → crie uma planilha nova
+// 2. Extensions → Apps Script → cole o código do modal de config
+// 3. Deploy → New Deployment → Web App → Anyone → Deploy → copie a URL
+// 4. Cole a URL no modal ☁️ Nuvem do dashboard
+let syncTimer=null, isSyncing=false;
+function getConfig(){ try{return JSON.parse(localStorage.getItem('imr_cloud_cfg')||'{}');}catch(e){return{};} }
+function saveConfig(cfg){ localStorage.setItem('imr_cloud_cfg',JSON.stringify(cfg)); }
+function setSyncBar(state,msg){
+  const bar=document.getElementById('sync-bar'), txt=document.getElementById('sync-msg');
+  if(!bar||!txt) return;
+  bar.className='sync-bar '+state; txt.textContent=msg;
+}
+async function salvarNuvem(){
+  const cfg=getConfig(); if(!cfg.scriptUrl) return;
+  if(isSyncing) return; isSyncing=true;
+  setSyncBar('saving','Salvando na nuvem...');
+  try{
+    const url=cfg.scriptUrl+'?action=save&data='+encodeURIComponent(JSON.stringify(clientes));
+    const res=await fetch(url,{method:'GET',mode:'no-cors'});
+    const now=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    setSyncBar('saved','✓ Salvo na nuvem às '+now);
+    setTimeout(()=>setSyncBar('idle','☁️ Sincronizado com Google Sheets'),4000);
+  }catch(err){ setSyncBar('error','Erro ao salvar — verifique ☁️ Nuvem'); console.error(err); }
+  isSyncing=false;
+}
+async function carregarNuvem(){
+  const cfg=getConfig(); if(!cfg.scriptUrl) return null;
+  setSyncBar('saving','Carregando dados da nuvem...');
+  try{
+    const res=await fetch(cfg.scriptUrl+'?action=load');
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const json=await res.json();
+    if(json.data){
+      const parsed=JSON.parse(json.data);
+      if(Array.isArray(parsed)&&parsed.length>0){ setSyncBar('saved','✓ Dados carregados do Google Sheets'); return parsed; }
+    }
+    return null;
+  }catch(err){ setSyncBar('error','Não foi possível carregar — usando dados locais'); console.error(err); return null; }
+}
+function salvarLS(){
+  try{ localStorage.setItem('imr_v3',JSON.stringify(clientes)); }catch(e){}
+  const cfg=getConfig();
+  if(cfg.scriptUrl){ clearTimeout(syncTimer); syncTimer=setTimeout(salvarNuvem,1500); }
+}
+function exportarJSON(){
+  const blob=new Blob([JSON.stringify({imr_v3:JSON.stringify(clientes)},null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='imr_dados_'+new Date().toISOString().slice(0,10)+'.json'; a.click(); URL.revokeObjectURL(a.href);
+}
+function importarJSON(evt){
+  const file=evt.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const raw=JSON.parse(e.target.result);
+      let parsed=raw.imr_v3?JSON.parse(raw.imr_v3):(Array.isArray(raw)?raw:null);
+      if(!parsed||!parsed.length) throw new Error('Formato inválido');
+      clientes=parsed; salvarLS(); renderSelect(); renderTudo();
+      setSyncBar('saved','✓ Dados importados!'); setTimeout(()=>setSyncBar('idle','☁️ Dados importados'),3000);
+    }catch(err){ alert('Erro ao importar: '+err.message); }
+    evt.target.value='';
+  };
+  reader.readAsText(file);
+}
+function abrirModalConfig(){
+  const cfg=getConfig();
+  document.getElementById('cfg-script-url').value=cfg.scriptUrl||'';
+  document.getElementById('modal-config-overlay').style.display='flex';
+}
+function fecharModalConfig(){ document.getElementById('modal-config-overlay').style.display='none'; }
+function salvarConfig(){
+  const scriptUrl=document.getElementById('cfg-script-url').value.trim();
+  if(!scriptUrl){ alert('Cole a URL do Apps Script.'); return; }
+  saveConfig({scriptUrl}); fecharModalConfig();
+  setSyncBar('saving','Verificando conexão...');
+  carregarNuvem().then(data=>{
+    if(data){ clientes=data; localStorage.setItem('imr_v3',JSON.stringify(clientes)); renderSelect(); renderTudo(); setSyncBar('saved','✓ Conectado! Dados carregados.'); setTimeout(()=>setSyncBar('idle','☁️ Sincronizado com Google Sheets'),4000); }
+    else salvarNuvem();
+  });
+}
+function limparConfig(){
+  if(!confirm('Remover configuração de nuvem?')) return;
+  localStorage.removeItem('imr_cloud_cfg'); fecharModalConfig();
+  setSyncBar('offline','☁️ Nuvem desconectada');
+}
+
+// ── HEALTH SCORE ────────────────────────────────────────────
+function calcHealthScore(c){
+  const total=c.entregas.length;
+  const pctTempo=Math.round((c.diaAtual/c.totalDias)*100);
+  if(!total) return {pct:0,pctTempo,gap:0,nivel:'ok',vencidas:0,done:0,pend:0,atr:0,total:0};
+  const done=c.entregas.filter(e=>e.status==='done').length;
+  const pend=c.entregas.filter(e=>e.status==='pendente').length;
+  const atr=c.entregas.filter(e=>e.status==='atrasado').length;
+  const vencidas=c.entregas.filter(e=>e.status!=='done'&&e.dia<=c.diaAtual).length;
+  const pct=Math.round((done/total)*100);
+  const gap=pctTempo-pct;
+  let nivel;
+  if(done===total) nivel='concluido';
+  else if(gap>40||vencidas>=5) nivel='critico';
+  else if(gap>25||vencidas>=3) nivel='alerta';
+  else if(gap>10||vencidas>=1) nivel='atencao';
+  else nivel='ok';
+  return {pct,pctTempo,gap,nivel,vencidas,done,pend,atr,total};
+}
+
+async function init(){
+  const cfg=getConfig();
+  let loaded=false;
+  if(cfg.binId&&cfg.apiKey){
+    const nuvem=await carregarNuvem();
+    if(nuvem){ clientes=nuvem; localStorage.setItem('imr_v3',JSON.stringify(clientes)); loaded=true; }
+  }
+  if(!loaded){
+    try{
+      const s=localStorage.getItem('imr_v3')||localStorage.getItem('imr_v2');
+      if(s){ const p=JSON.parse(s); clientes=Array.isArray(p)?p:JSON.parse(JSON.stringify(PADRAO)); loaded=true; }
+    }catch(e){}
+  }
+  if(!loaded){ clientes=JSON.parse(JSON.stringify(PADRAO)); salvarLS(); }
+  if(!cfg.binId) setSyncBar('offline','☁️ Nuvem não configurada — dados ficam só neste navegador. Clique em ☁️ Nuvem para ativar.');
+  clientes.forEach(c=>{
+    if(!c.membros) c.membros=["Alice","Rafaela","Gabriel","Matheus","Thaís","Vinicius","Henrique"];
+    if(c.faseIdx===undefined) c.faseIdx=0;
+    if(!c.acessos) c.acessos=[];
+    if(!c.entregas) c.entregas=[];
+    if(!c.daily) c.daily=[];
+    if(!c.proximas) c.proximas=[];
+    if(!c.fase) c.fase={nome:'Onboarding',desc:'Kick-off',semana:'Semana 1'};
+    if(!c.totalDias) c.totalDias=90;
+    if(!c.diaAtual) c.diaAtual=1;
+  });
+  if(!clientes.length) clientes=JSON.parse(JSON.stringify(PADRAO));
+  try{ renderSelect(); renderTudo(); }
+  catch(e){
+    console.error('Erro ao renderizar:',e);
+    localStorage.removeItem('imr_v3'); clientes=JSON.parse(JSON.stringify(PADRAO)); salvarLS();
+    renderSelect(); renderTudo();
+  }
+}
+
+function getC(){ return clientes[clienteIdx]; }
+function trocarCliente(){ clienteIdx=parseInt(document.getElementById('client-select').value); filtroEntregas='todas'; filtroFase=null; renderTudo(); }
+function renderSelect(){
+  const s=document.getElementById('client-select');
+  s.innerHTML=clientes.map((c,i)=>`<option value="${i}">${c.nome}</option>`).join('');
+  s.value=clienteIdx;
+  document.getElementById('btn-excluir').style.display=clientes.length>1?'':'none';
+}
+function renderTudo(){
+  document.getElementById('data-hoje').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  renderAlertas(); renderProgresso(); renderFase(); renderAcessos(); renderEntregas(); renderDaily();
+}
+
+// ALERTAS
+function renderAlertas(){
+  const c=getC(), al=[];
+  const h=calcHealthScore(c);
+  if(h.nivel==='critico') al.push({t:'critico',m:'<strong>Projeto atrasado:</strong> '+h.vencidas+' entrega'+(h.vencidas>1?'s':'')+' vencida'+(h.vencidas>1?'s':'')+' — '+h.done+'/'+h.total+' feitas com '+h.pctTempo+'% do tempo consumido'});
+  else if(h.nivel==='alerta') al.push({t:'critico',m:'<strong>Nível crítico:</strong> ritmo de entregas abaixo do esperado — '+h.pct+'% feito vs '+h.pctTempo+'% do tempo'});
+  else if(h.nivel==='atencao') al.push({t:'atencao',m:'<strong>Atenção:</strong> '+(h.vencidas>0?h.vencidas+' entrega'+(h.vencidas>1?'s':'')+' vencida'+(h.vencidas>1?'s':'')+', ':'')+h.pct+'% feito vs '+h.pctTempo+'% do tempo'});
+  c.acessos.forEach(a=>{
+    if(a.status==='bloqueado') al.push({t:'critico',m:'<strong>Acesso bloqueado:</strong> '+a.nome+' — '+a.detalhe});
+    if(a.status==='pendente') al.push({t:'atencao',m:'<strong>Acesso pendente:</strong> '+a.nome+' — '+a.detalhe});
+  });
+  c.entregas.forEach(e=>{ if(e.status==='atrasado') al.push({t:'critico',m:'<strong>Entrega atrasada:</strong> "'+e.nome+'" — '+e.resp}); });
+  const sem=c.daily.filter(d=>!d.hora);
+  if(sem.length) al.push({t:'atencao',m:'<strong>'+sem.map(d=>d.nome).join(', ')+'</strong> ainda não postaram o daily'});
+  c.daily.filter(d=>d.bloqueio&&d.hora).forEach(d=>al.push({t:'critico',m:'<strong>Bloqueio ('+d.nome+'):</strong> '+d.bloqueio}));
+  if(!al.length) al.push({t:'ok',m:'<strong>Tudo certo!</strong> Nenhum bloqueio ou atraso identificado hoje.'});
+  const ic={critico:'🔴',atencao:'🟡',ok:'🟢'};
+  document.getElementById('alertas').innerHTML=al.map(a=>'<div class="alerta '+a.t+'"><span class="alerta-icon">'+ic[a.t]+'</span><span>'+a.m+'</span></div>').join('');
+}
+
+// PROGRESSO
+function renderProgresso(){
+  const c=getC();
+  const h=calcHealthScore(c);
+
+  const nivelCfg={
+    ok:       {barColor:'#22c55e',bg:'#d8f3dc',textColor:'#2d6a4f',label:'Em dia',        icon:'✅',badgeStyle:'background:#d8f3dc;color:#2d6a4f'},
+    atencao:  {barColor:'#eab308',bg:'#fef9c3',textColor:'#854d0e',label:'Atenção',        icon:'⚠️',badgeStyle:'background:#fef9c3;color:#854d0e'},
+    alerta:   {barColor:'#f97316',bg:'#ffedd5',textColor:'#9a3412',label:'Crítico',        icon:'🟠',badgeStyle:'background:#ffedd5;color:#9a3412'},
+    critico:  {barColor:'#ef4444',bg:'#fee2e2',textColor:'#991b1b',label:'Atrasado',       icon:'🔴',badgeStyle:'background:#fee2e2;color:#991b1b'},
+    concluido:{barColor:'#22c55e',bg:'#d8f3dc',textColor:'#2d6a4f',label:'Concluído!',     icon:'🎉',badgeStyle:'background:#d8f3dc;color:#2d6a4f'},
+  };
+  const cfg=nivelCfg[h.nivel];
+
+  // Health summary widget
+  const summary=document.getElementById('health-summary');
+  summary.style.background=cfg.bg;
+  const mainText=h.nivel==='concluido'
+    ? 'Todas as '+h.total+' entregas concluídas'
+    : h.done+' de '+h.total+' entregas concluídas · '+cfg.label;
+  const subText=h.nivel==='concluido'
+    ? 'IMR encerrado com sucesso!'
+    : h.vencidas>0
+      ? h.vencidas+' entrega'+(h.vencidas>1?'s':'')+' vencida'+(h.vencidas>1?'s':'')+' — Dia '+c.diaAtual+' de '+c.totalDias
+      : 'Dia '+c.diaAtual+' de '+c.totalDias+' — projeto no ritmo';
+  document.getElementById('health-label').textContent=mainText;
+  document.getElementById('health-label').style.color=cfg.textColor;
+  document.getElementById('health-sub').textContent=subText;
+  document.getElementById('health-icon').textContent=cfg.icon;
+
+  // Barra: fundo cinza=tempo consumido, cor=entregas feitas
+  const barOuter=document.getElementById('progress-bar').parentElement;
+  barOuter.style.position='relative';
+  barOuter.innerHTML='<div style="position:absolute;inset:0;border-radius:3px;background:rgba(0,0,0,.08);width:'+h.pctTempo+'%"></div><div id="progress-bar" style="height:100%;border-radius:3px;background:'+cfg.barColor+';width:'+h.pct+'%;transition:width .6s ease;position:relative;z-index:1"></div>';
+
+  // Badge dia
+  const diaBadge=document.getElementById('dia-badge');
+  diaBadge.textContent='Dia '+c.diaAtual;
+  diaBadge.style.cssText=cfg.badgeStyle+';font-family:DM Mono,monospace;font-size:10px;padding:2px 8px;border-radius:20px';
+
+  // Status badge
+  let statusBadge=document.getElementById('status-nivel-badge');
+  if(!statusBadge){
+    statusBadge=document.createElement('span');
+    statusBadge.id='status-nivel-badge';
+    diaBadge.after(statusBadge);
+  }
+  statusBadge.textContent=cfg.label;
+  statusBadge.style.cssText=cfg.badgeStyle+';font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;margin-left:4px';
+
+  document.getElementById('cnt-done').textContent=h.done+' feitas';
+  document.getElementById('cnt-andamento').textContent=h.pend+' pendentes';
+  document.getElementById('cnt-atrasado').textContent=h.atr+' atrasadas';
+  document.getElementById('cnt-futuro').textContent=Math.max(0,h.total-h.done-h.pend-h.atr)+' futuras';
+
+  let dots='';
+  for(let i=0;i<90;i++){
+    if(i<c.diaAtual) dots+='<div class="day-dot done" style="background:'+cfg.barColor+';border-color:'+cfg.barColor+'"></div>';
+    else if(i===c.diaAtual) dots+='<div class="day-dot today"></div>';
+    else dots+='<div class="day-dot"></div>';
+  }
+  document.getElementById('day-dots').innerHTML=dots;
+}
+
+// FASE
+function renderFase(){
+  const c=getC(), fi=c.faseIdx, fase=FASES_IMR[fi];
+  document.getElementById('fase-nome').textContent=fase.nome;
+  document.getElementById('fase-desc').textContent=fase.desc;
+  document.getElementById('fase-semana').textContent=fase.semana;
+
+  document.getElementById('fase-stepper').innerHTML=FASES_IMR.map((f,i)=>{
+    let cls='fase-step';
+    if(i<fi){ cls+=' done-step'; }
+    else if(i===fi){ cls+=' active'; }
+    else{ cls+=' future-step'; }
+    if(filtroFase===i) cls+=' viewing';
+    return `<div class="${cls}" onclick="selecionarFase(${i})" style="cursor:pointer" title="Ver entregas desta fase">
+      <span class="fase-step-dot"></span>
+      <span class="fase-step-label">${f.nome}</span>
+      <span class="fase-step-dia">Dia ${f.diaInicio}</span>
+      <span style="font-size:10px">${i<fi?'✓':''}</span>
+    </div>`;
+  }).join('');
+
+  const btn=document.getElementById('btn-avancar-fase');
+  if(fi>=FASES_IMR.length-1){
+    btn.textContent='🎉 IMR concluído!';
+    btn.disabled=true;
+  } else {
+    btn.textContent=`→ Avançar para: ${FASES_IMR[fi+1].nome}`;
+    btn.disabled=false;
+  }
+}
+
+function selecionarFase(i){
+  // toggle: clicar na mesma fase desseleciona (volta para "todas")
+  filtroFase = (filtroFase === i) ? null : i;
+  // sincroniza o filtro de status para "todas" ao trocar de fase
+  filtroEntregas = 'todas';
+  document.querySelectorAll('.ef-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.ef-btn')?.classList.add('active');
+  renderFase();
+  renderEntregas();
+}
+
+// ACESSOS
+function renderAcessos(){
+  const c=getC(), lb={ok:'Liberado',pendente:'Pendente',bloqueado:'Bloqueado'};
+  document.getElementById('acessos-lista').innerHTML=(c.acessos.length
+    ?c.acessos.map((a,i)=>`
+      <div class="acesso-item">
+        <div class="acesso-left">
+          <div class="acesso-icon">${a.icon}</div>
+          <div>
+            <div class="acesso-nome">${a.nome}</div>
+            <div class="acesso-detalhe">${a.detalhe}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="status-pill ${a.status}" onclick="toggleAcesso(${i})">${lb[a.status]}</button>
+          <button onclick="abrirModalEditarAcesso(${i})" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;padding:2px 4px" title="Editar acesso">✏</button>
+        </div>
+      </div>`)
+    .join('')
+    :'<div style="font-size:12px;color:var(--muted);padding:8px 0">Nenhum acesso cadastrado.</div>')
+    + `<button class="btn-add" style="margin-top:10px" onclick="abrirModalNovoAcesso()">+ Adicionar acesso</button>`;
+}
+function toggleAcesso(i){
+  const ord=['pendente','ok','bloqueado'],c=getC();
+  c.acessos[i].status=ord[(ord.indexOf(c.acessos[i].status)+1)%3];
+  salvarLS(); renderAcessos(); renderAlertas();
+}
+
+// ENTREGAS
+function filtrarEntregas(f, btn){
+  filtroEntregas=f;
+  document.querySelectorAll('.ef-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderEntregas();
+}
+
+function renderEntregas(){
+  const c=getC();
+  const pend=c.entregas.filter(e=>e.status!=='done').length;
+
+  // título do card muda quando uma fase está selecionada
+  const tituloCard = filtroFase !== null
+    ? `Entregas — ${FASES_IMR[filtroFase].nome}`
+    : 'Entregas';
+  document.querySelector('#entregas-card-title').textContent = tituloCard;
+  document.getElementById('entregas-count').textContent=`${pend} pendentes`;
+
+  let lista=c.entregas;
+  // filtro de fase
+  if(filtroFase !== null) lista=lista.filter(e=>(e.faseIdx??c.faseIdx)===filtroFase);
+  // filtro de status
+  if(filtroEntregas!=='todas') lista=lista.filter(e=>e.status===filtroEntregas);
+
+  // mostra botão limpar filtro de fase
+  const btnLimpar = document.getElementById('btn-limpar-fase');
+  if(btnLimpar) btnLimpar.style.display = filtroFase !== null ? '' : 'none';
+
+  document.getElementById('entregas-lista').innerHTML = lista.length
+    ?lista.map((e)=>{
+      const realIdx=c.entregas.indexOf(e);
+      const fLabel=FASES_IMR[e.faseIdx!==undefined?e.faseIdx:c.faseIdx]?.nome||'';
+      return `<div class="entrega-item">
+        <div class="entrega-check ${e.status==='done'?'done':e.status==='atrasado'?'atrasado':''}" onclick="toggleEntrega(${realIdx})">${e.status==='done'?'✓':e.status==='atrasado'?'!':''}</div>
+        <div class="entrega-info" onclick="toggleEntrega(${realIdx})">
+          <div class="entrega-nome" style="${e.status==='done'?'text-decoration:line-through;color:var(--muted)':''}">${e.nome}</div>
+          <div class="entrega-meta">
+            <span class="entrega-dia">Dia ${e.dia}</span>
+            <span class="entrega-resp-tag ${e.cls||'c-custom'}">${e.resp}</span>
+            <span class="entrega-fase-tag">${fLabel}</span>
+          </div>
+        </div>
+        <button onclick="abrirModalEditarEntrega(${realIdx})" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;padding:4px 6px;flex-shrink:0" title="Editar entrega">✏</button>
+      </div>`;
+    }).join('')
+    :'<div style="font-size:12px;color:var(--muted);padding:12px 0;text-align:center">Nenhuma entrega nesta categoria.</div>';
+}
+
+function toggleEntrega(i){
+  const e=getC().entregas[i];
+  e.status=e.status==='done'?'pendente':'done';
+  salvarLS(); renderEntregas(); renderProgresso(); renderAlertas();
+}
+
+// DAILY
+function renderDaily(){
+  const c=getC(), post=c.daily.filter(d=>d.hora).length;
+  document.getElementById('daily-count').textContent=`${post}/${c.daily.length} postaram`;
+  document.getElementById('daily-lista').innerHTML=c.daily.map((d,i)=>d.hora
+    ?`<div class="daily-item" onclick="abrirModalEditarDaily(${i})" title="Clique para editar">
+        <div class="daily-top"><span class="daily-nome">${d.nome}</span><span class="daily-hora">${d.hora} ✏</span></div>
+        <div class="daily-text"><strong style="color:var(--text)">Fez:</strong> ${d.fez}<br><strong style="color:var(--text)">Faz:</strong> ${d.faz}</div>
+        ${d.bloqueio?`<span class="daily-bloqueio">🚧 ${d.bloqueio}</span>`:''}
+      </div>`
+    :`<div class="daily-item" onclick="abrirModalEditarDaily(${i})" title="Clique para registrar daily">
+        <div class="daily-top"><span class="daily-nome">${d.nome}</span><span class="daily-sempost">Não postou — clique para registrar</span></div>
+      </div>`
+  ).join('');
+}
+
+// UTIL: fechar modal genérico
+function fecharModal(id){ document.getElementById(id).classList.remove('active'); }
+function abrirModal(id){ document.getElementById(id).classList.add('active'); }
+
+// DAILY MODAL
+let dailyEditIdx = -1;
+function populaMembros(id){
+  document.getElementById(id).innerHTML=getC().membros.map(m=>`<option>${m}</option>`).join('');
+}
+function abrirModalDaily(){
+  dailyEditIdx = -1;
+  document.getElementById('modal-daily-title').textContent = 'Registrar daily';
+  document.getElementById('modal-pessoa-wrap').style.display = '';
+  populaMembros('modal-pessoa');
+  ['modal-fez','modal-faz','modal-bloqueio'].forEach(x=>document.getElementById(x).value='');
+  abrirModal('modal-daily-overlay');
+}
+function abrirModalEditarDaily(idx){
+  dailyEditIdx = idx;
+  const d = getC().daily[idx];
+  document.getElementById('modal-daily-title').textContent = `Daily — ${d.nome}`;
+  // Esconde o select de pessoa (já sabemos quem é)
+  document.getElementById('modal-pessoa-wrap').style.display = 'none';
+  document.getElementById('modal-fez').value = d.fez||'';
+  document.getElementById('modal-faz').value = d.faz||'';
+  document.getElementById('modal-bloqueio').value = d.bloqueio||'';
+  abrirModal('modal-daily-overlay');
+}
+function salvarDaily(){
+  const fez=document.getElementById('modal-fez').value.trim();
+  const faz=document.getElementById('modal-faz').value.trim();
+  const bl=document.getElementById('modal-bloqueio').value.trim();
+  if(!fez||!faz){alert('Preencha o que fez e o que vai fazer!');return;}
+  const h=new Date().toTimeString().slice(0,5);
+  const c=getC();
+  if(dailyEditIdx >= 0){
+    // Editar existente
+    const d=c.daily[dailyEditIdx];
+    d.fez=fez; d.faz=faz; d.bloqueio=bl; d.hora=h;
+  } else {
+    // Novo (pelo botão +)
+    const p=document.getElementById('modal-pessoa').value;
+    const ex=c.daily.find(x=>x.nome===p);
+    if(ex){ex.fez=fez;ex.faz=faz;ex.bloqueio=bl;ex.hora=h;}
+    else c.daily.push({nome:p,hora:h,fez,faz,bloqueio:bl});
+  }
+  salvarLS(); fecharModal('modal-daily-overlay');
+  renderDaily(); renderAlertas();
+}
+
+// ENTREGA MODAL
+let entregaEditIdx = -1;
+
+function populaMembrosEntrega(){
+  const membros = getC().membros;
+  document.getElementById('entrega-resp').innerHTML =
+    membros.map(m=>`<option value="${m}">${m}</option>`).join('') +
+    `<option value="__outro__">Outro...</option>`;
+  document.getElementById('entrega-resp-outro').style.display = 'none';
+  document.getElementById('entrega-resp-outro').value = '';
+}
+
+function toggleRespOutro(sel){
+  const outro = document.getElementById('entrega-resp-outro');
+  outro.style.display = sel.value === '__outro__' ? '' : 'none';
+  if(sel.value === '__outro__') outro.focus();
+}
+
+function getRespValue(){
+  const sel = document.getElementById('entrega-resp');
+  if(sel.value === '__outro__'){
+    return document.getElementById('entrega-resp-outro').value.trim() || '';
+  }
+  return sel.value;
+}
+
+function setRespValue(resp){
+  const sel = document.getElementById('entrega-resp');
+  const outro = document.getElementById('entrega-resp-outro');
+  // verifica se o nome está na lista
+  const opts = Array.from(sel.options).map(o=>o.value);
+  if(opts.includes(resp)){
+    sel.value = resp;
+    outro.style.display = 'none';
+  } else {
+    sel.value = '__outro__';
+    outro.style.display = '';
+    outro.value = resp;
+  }
+}
+
+function abrirModalEntrega(){
+  entregaEditIdx = -1;
+  document.getElementById('modal-entrega-title').textContent = 'Adicionar entrega';
+  document.getElementById('entrega-excluir-wrap').style.display = 'none';
+  document.getElementById('entrega-nome').value = '';
+  document.getElementById('entrega-dia').value = getC().diaAtual;
+  document.getElementById('entrega-status').value = 'pendente';
+  populaMembrosEntrega();
+  abrirModal('modal-entrega-overlay');
+}
+
+function abrirModalEditarEntrega(idx){
+  entregaEditIdx = idx;
+  const e = getC().entregas[idx];
+  document.getElementById('modal-entrega-title').textContent = 'Editar entrega';
+  document.getElementById('entrega-excluir-wrap').style.display = 'block';
+  document.getElementById('entrega-excluir-confirma').style.display = 'none';
+  document.getElementById('entrega-excluir-btn').style.display = '';
+  document.getElementById('entrega-nome').value = e.nome;
+  document.getElementById('entrega-dia').value = e.dia;
+  document.getElementById('entrega-status').value = e.status;
+  populaMembrosEntrega();
+  setRespValue(e.resp);
+  abrirModal('modal-entrega-overlay');
+}
+
+function salvarEntrega(){
+  const nome=document.getElementById('entrega-nome').value.trim();
+  if(!nome){alert('Informe o nome da entrega!');return;}
+  const dia=parseInt(document.getElementById('entrega-dia').value)||getC().diaAtual;
+  const resp=getRespValue() || document.getElementById('entrega-resp').options[0]?.value || '';
+  const status=document.getElementById('entrega-status').value;
+  const obj = {dia, nome, resp, cls:RESP_CLS[resp]||'c-custom', status, faseIdx:getC().faseIdx};
+
+  if(entregaEditIdx >= 0){
+    obj.faseIdx = getC().entregas[entregaEditIdx].faseIdx ?? getC().faseIdx;
+    getC().entregas[entregaEditIdx] = obj;
+  } else {
+    getC().entregas.push(obj);
+  }
+
+  // reseta filtro de fase para a entrega aparecer imediatamente
+  filtroFase = null;
+  filtroEntregas = 'todas';
+  document.querySelectorAll('.ef-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.ef-btn')?.classList.add('active');
+
+  salvarLS(); fecharModal('modal-entrega-overlay');
+  renderFase(); renderEntregas(); renderProgresso(); renderAlertas();
+}
+
+function pedirConfirmacaoExcluir(){
+  document.getElementById('entrega-excluir-btn').style.display = 'none';
+  document.getElementById('entrega-excluir-confirma').style.display = '';
+}
+function cancelarExcluirEntrega(){
+  document.getElementById('entrega-excluir-confirma').style.display = 'none';
+  document.getElementById('entrega-excluir-btn').style.display = '';
+}
+function confirmarExcluirEntrega(){
+  getC().entregas.splice(entregaEditIdx, 1);
+  salvarLS(); fecharModal('modal-entrega-overlay');
+  renderEntregas(); renderProgresso(); renderAlertas();
+}
+
+// EDITAR FASE MODAL
+function abrirModalEditarFase(){
+  const c=getC(), f=FASES_IMR[c.faseIdx];
+  document.getElementById('ef-nome').value=f.nome;
+  document.getElementById('ef-desc').value=f.desc;
+  document.getElementById('ef-semana').value=f.semana;
+  document.getElementById('ef-dia').value=c.diaAtual;
+  abrirModal('modal-editfase-overlay');
+}
+function salvarEdicaoFase(){
+  const c=getC(), fi=c.faseIdx;
+  FASES_IMR[fi].nome=document.getElementById('ef-nome').value.trim()||FASES_IMR[fi].nome;
+  FASES_IMR[fi].desc=document.getElementById('ef-desc').value.trim()||FASES_IMR[fi].desc;
+  FASES_IMR[fi].semana=document.getElementById('ef-semana').value.trim()||FASES_IMR[fi].semana;
+  c.diaAtual=parseInt(document.getElementById('ef-dia').value)||c.diaAtual;
+  fecharModal('modal-editfase-overlay');
+  salvarLS(); renderTudo();
+}
+
+// AVANÇAR FASE MODAL
+function abrirModalAvancarFase(){
+  const c=getC(), proxFaseIdx=c.faseIdx+1;
+  if(proxFaseIdx>=FASES_IMR.length) return;
+  const pf=FASES_IMR[proxFaseIdx];
+
+  document.getElementById('avancar-dia').value=pf.diaInicio;
+
+  document.getElementById('avancar-preview').innerHTML=`
+    <div class="fp-label">Próxima fase</div>
+    <div class="fp-nome">${pf.nome}</div>
+    <div class="fp-desc">${pf.desc}</div>
+    <div class="entregas-preview">
+      ${pf.entregas_padrao.map(e=>`<div class="ep-item"><div class="ep-dot"></div><span>${e.nome}</span></div>`).join('')}
+    </div>`;
+
+  document.getElementById('avancar-entregas-check').innerHTML=pf.entregas_padrao.map((e,i)=>`
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer">
+      <input type="checkbox" id="aep-${i}" checked style="width:14px;height:14px">
+      <span>${e.nome}</span>
+    </label>`).join('');
+
+  abrirModal('modal-avancar-overlay');
+}
+
+function confirmarAvancarFase(){
+  const c=getC(), proxFaseIdx=c.faseIdx+1;
+  if(proxFaseIdx>=FASES_IMR.length) return;
+  const pf=FASES_IMR[proxFaseIdx];
+  const dia=parseInt(document.getElementById('avancar-dia').value)||pf.diaInicio;
+
+  // Reseta daily para nova fase
+  c.daily.forEach(d=>{ d.hora=''; d.fez=''; d.faz=''; d.bloqueio=''; });
+
+  // Adiciona entregas selecionadas
+  pf.entregas_padrao.forEach((e,i)=>{
+    const cb=document.getElementById(`aep-${i}`);
+    if(cb&&cb.checked){
+      const resp = e.resp || c.membros[0] || 'Responsável';
+      c.entregas.push({
+        dia: dia + i,
+        nome: e.nome,
+        resp,
+        cls: RESP_CLS[resp]||'c-custom',
+        status: 'pendente',
+        faseIdx: proxFaseIdx
+      });
+    }
+  });
+
+  // Avança fase e dia
+  c.faseIdx=proxFaseIdx;
+  c.diaAtual=dia;
+
+  salvarLS(); fecharModal('modal-avancar-overlay'); renderTudo();
+}
+
+// NOVO CLIENTE MODAL
+const ACESSOS_PADRAO=[
+  {icon:'📘',nome:'Portfólio Empresarial',det:''},
+  {icon:'📸',nome:'Instagram',det:''},
+  {icon:'📍',nome:'Google Meu Negócio',det:''},
+  {icon:'📱',nome:'WhatsApp Business',det:''},
+];
+function abrirModalNovoCliente(){
+  acRowCount=0;
+  ['nc-nome','nc-membros'].forEach(x=>document.getElementById(x).value='');
+  document.getElementById('nc-dia').value='1';
+  document.getElementById('nc-fase-inicial').value='0';
+  document.getElementById('nc-acessos-container').innerHTML='';
+  ACESSOS_PADRAO.forEach(a=>addAcessoRow(a));
+  abrirModal('modal-cliente-overlay');
+}
+function addAcessoRow(preset){
+  const i=acRowCount++, c=document.getElementById('nc-acessos-container');
+  const icon=preset&&preset.icon?preset.icon:'🔗';
+  const nome=preset&&preset.nome?preset.nome:'';
+  const det=preset&&preset.det?preset.det:'';
+  const d=document.createElement('div'); d.className='acesso-row';
+  d.innerHTML='<input type="text" id="nc-ac-icon-'+i+'" value="'+icon+'" style="text-align:center"><input type="text" id="nc-ac-nome-'+i+'" placeholder="Nome (Ex: Meta BM)" value="'+nome+'"><input type="text" id="nc-ac-det-'+i+'" placeholder="Detalhe (Ex: email)" value="'+det+'">';
+  c.appendChild(d);
+}
+function salvarNovoCliente(){
+  const nome=document.getElementById('nc-nome').value.trim();
+  if(!nome){alert('Informe o nome do cliente!');return;}
+  const dia=parseInt(document.getElementById('nc-dia').value)||1;
+  const faseInicial=parseInt(document.getElementById('nc-fase-inicial').value)||0;
+  const rawM=document.getElementById('nc-membros').value;
+  const membros=rawM?rawM.split(',').map(x=>x.trim()).filter(Boolean):["Alice","Rafaela","Gabriel","Matheus","Thaís","Vinicius","Henrique"];
+
+  const acessos=[];
+  for(let i=0;i<acRowCount;i++){
+    const ic=document.getElementById(`nc-ac-icon-${i}`)?.value.trim()||'🔗';
+    const n=document.getElementById(`nc-ac-nome-${i}`)?.value.trim();
+    const dt=document.getElementById(`nc-ac-det-${i}`)?.value.trim()||'';
+    if(n) acessos.push({icon:ic,nome:n,detalhe:dt,status:'pendente'});
+  }
+
+  // Entregas padrão da fase inicial
+  const faseObj=FASES_IMR[faseInicial];
+  const entregas=faseObj.entregas_padrao.map((e,i)=>{
+    const resp = e.resp || membros[0] || 'Responsável';
+    return {dia:dia+i, nome:e.nome, resp, cls:RESP_CLS[resp]||'c-custom', status:'pendente', faseIdx:faseInicial};
+  });
+
+  const daily=membros.map(m=>({nome:m,hora:'',fez:'',faz:'',bloqueio:''}));
+  clientes.push({nome,diaAtual:dia,totalDias:90,faseIdx:faseInicial,membros,acessos,entregas,daily});
+  clienteIdx=clientes.length-1;
+  salvarLS(); renderSelect(); fecharModal('modal-cliente-overlay'); renderTudo();
+}
+
+function excluirCliente(){
+  if(!confirm(`Excluir "${getC().nome}"? Esta ação não pode ser desfeita.`)) return;
+  clientes.splice(clienteIdx,1);
+  clienteIdx=Math.max(0,clienteIdx-1);
+  salvarLS(); renderSelect(); renderTudo();
+}
+
+init();
+</script>
+<!-- MODAL EDITAR/NOVO ACESSO -->
+<div class="modal-overlay" id="modal-acesso-overlay">
+  <div class="modal">
+    <h3 id="modal-acesso-title">Novo acesso</h3>
+    <div class="modal-field">
+      <label>Ícone (emoji)</label>
+      <input type="text" id="ac-icon" placeholder="Ex: 📘" style="max-width:80px">
+    </div>
+    <div class="modal-field"><label>Nome da plataforma</label><input type="text" id="ac-nome" placeholder="Ex: Meta Business Manager"></div>
+    <div class="modal-field"><label>Detalhe (email, status...)</label><input type="text" id="ac-detalhe" placeholder="Ex: cliente@gmail.com"></div>
+    <div class="modal-field"><label>Status</label>
+      <select id="ac-status">
+        <option value="ok">Liberado</option>
+        <option value="pendente">Pendente</option>
+        <option value="bloqueado">Bloqueado</option>
+      </select>
+    </div>
+    <div id="ac-excluir-wrap" style="margin-top: 4px; display: none;">
+      <button onclick="excluirAcesso()" style="background:none;border:none;color:var(--red);font-size:12px;cursor:pointer;padding:0">🗑 Excluir este acesso</button>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="fecharModal('modal-acesso-overlay')">Cancelar</button>
+      <button class="btn-save" onclick="salvarAcesso()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let acessoEditIdx = -1;
+
+function abrirModalEditarAcesso(i){
+  acessoEditIdx = i;
+  const a = getC().acessos[i];
+  document.getElementById('modal-acesso-title').textContent = 'Editar acesso';
+  document.getElementById('ac-icon').value = a.icon||'';
+  document.getElementById('ac-nome').value = a.nome||'';
+  document.getElementById('ac-detalhe').value = a.detalhe||'';
+  document.getElementById('ac-status').value = a.status||'pendente';
+  document.getElementById('ac-excluir-wrap').style.display = '';
+  abrirModal('modal-acesso-overlay');
+}
+
+function abrirModalNovoAcesso(){
+  acessoEditIdx = -1;
+  document.getElementById('modal-acesso-title').textContent = 'Novo acesso';
+  ['ac-icon','ac-nome','ac-detalhe'].forEach(x=>document.getElementById(x).value='');
+  document.getElementById('ac-status').value = 'pendente';
+  document.getElementById('ac-excluir-wrap').style.display = 'none';
+  abrirModal('modal-acesso-overlay');
+}
+
+function salvarAcesso(){
+  const nome = document.getElementById('ac-nome').value.trim();
+  if(!nome){alert('Informe o nome do acesso!'); return;}
+  const obj = {
+    icon: document.getElementById('ac-icon').value.trim()||'🔗',
+    nome,
+    detalhe: document.getElementById('ac-detalhe').value.trim(),
+    status: document.getElementById('ac-status').value
+  };
+  const c = getC();
+  if(acessoEditIdx >= 0) c.acessos[acessoEditIdx] = obj;
+  else c.acessos.push(obj);
+  salvarLS(); fecharModal('modal-acesso-overlay'); renderAcessos(); renderAlertas();
+}
+
+function excluirAcesso(){
+  if(!confirm('Excluir este acesso?')) return;
+  getC().acessos.splice(acessoEditIdx, 1);
+  salvarLS(); fecharModal('modal-acesso-overlay'); renderAcessos(); renderAlertas();
+}
+</script>
+
+
+
+
+
+<!-- MODAL CONFIGURAÇÃO DE NUVEM -->
+<div class="modal-overlay" id="modal-config-overlay" style="display:none">
+  <div class="modal" style="max-width:560px">
+    <h3>☁️ Sincronizar com Google Sheets</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.6">
+      Os dados ficam salvos numa planilha Google. Qualquer pessoa do time abre o dashboard e vê os mesmos dados — de qualquer lugar, sem precisar de conta ou senha.
+    </p>
+
+    <div style="background:var(--blue-bg);color:var(--blue);border-radius:10px;padding:14px;font-size:11px;line-height:2;margin-bottom:14px">
+      <strong>Configure 1 vez em ~3 minutos:</strong><br>
+      1. Acesse <strong>sheet.new</strong> para criar uma planilha Google nova<br>
+      2. No menu: <strong>Extensões → Apps Script</strong><br>
+      3. Apague o código que aparece e cole o código abaixo<br>
+      4. Clique em <strong>Implantar → Nova implantação</strong><br>
+      5. Tipo: <strong>App da Web</strong> → Quem tem acesso: <strong>Qualquer pessoa</strong> → Implantar<br>
+      6. Copie a <strong>URL da implantação</strong> e cole aqui embaixo
+    </div>
+
+    <div style="background:#1e1e1e;border-radius:8px;padding:12px;margin-bottom:14px;position:relative">
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:#9cdcfe;line-height:1.7;white-space:pre-wrap">function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('dados') 
+              || SpreadsheetApp.getActiveSpreadsheet().insertSheet('dados');
+  var action = e.parameter.action;
+  
+  if (action === 'save') {
+    var data = e.parameter.data;
+    sheet.getRange('A1').setValue(data);
+    return ContentService.createTextOutput(JSON.stringify({ok:true}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  
+  if (action === 'load') {
+    var val = sheet.getRange('A1').getValue();
+    return ContentService.createTextOutput(JSON.stringify({data: val || '[]'}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  
+  return ContentService.createTextOutput(JSON.stringify({ok:true}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</div>
+      <button onclick="copiarCodigo()" style="position:absolute;top:8px;right:8px;background:#333;color:#ccc;border:none;border-radius:5px;font-size:10px;padding:3px 8px;cursor:pointer;font-family:'DM Sans',sans-serif">copiar</button>
+    </div>
+
+    <div class="modal-field">
+      <label>URL da implantação (Apps Script)</label>
+      <input type="text" id="cfg-script-url" placeholder="https://script.google.com/macros/s/.../exec" style="font-family:'DM Mono',monospace;font-size:11px">
+    </div>
+
+    <div style="background:var(--amber-bg);color:var(--amber);border-radius:8px;padding:10px 12px;font-size:11px;line-height:1.5;margin-bottom:16px">
+      ⚠️ Na hora de implantar, quando pedir permissão clique em <strong>"Permitir"</strong> — é necessário para que o script acesse sua planilha.
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="fecharModalConfig()">Cancelar</button>
+      <button onclick="limparConfig()" style="padding:10px 14px;background:var(--red-bg);color:var(--red);border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer">Desconectar</button>
+      <button class="btn-save" onclick="salvarConfig()">Conectar e Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const APPS_SCRIPT_CODE = `function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('dados') 
+              || SpreadsheetApp.getActiveSpreadsheet().insertSheet('dados');
+  var action = e.parameter.action;
+  
+  if (action === 'save') {
+    var data = e.parameter.data;
+    sheet.getRange('A1').setValue(data);
+    return ContentService.createTextOutput(JSON.stringify({ok:true}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  
+  if (action === 'load') {
+    var val = sheet.getRange('A1').getValue();
+    return ContentService.createTextOutput(JSON.stringify({data: val || '[]'}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  
+  return ContentService.createTextOutput(JSON.stringify({ok:true}))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+function copiarCodigo(){
+  navigator.clipboard.writeText(APPS_SCRIPT_CODE).then(()=>{
+    event.target.textContent='copiado!';
+    setTimeout(()=>event.target.textContent='copiar',2000);
+  });
+}
+</script>
+
+</body></html>
